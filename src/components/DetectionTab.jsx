@@ -24,7 +24,7 @@ const DetectionTab = ({ currentTexts, selectedImage, detectionResult, handleImag
           </p>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="bg-gradient-to-r from-blue-500 to-teal-500 text-white px-6 py-3 rounded-lg hover:from-blue-600 hover:to-teal-600 transition-all font-medium"
+            className="btn-primary"
           >
             {currentTexts.features.upload}
           </button>

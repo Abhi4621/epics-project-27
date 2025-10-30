@@ -40,7 +40,7 @@ const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatIn
               placeholder={language === 'hindi' ? 'अपना सवाल यहाँ लिखें...' : 'Type your question here...'}
               className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
-            <button type="submit" className="bg-gradient-to-r from-blue-500 to-teal-500 text-white px-4 py-2 rounded-lg hover:from-blue-600 hover:to-teal-600 transition-all">
+            <button type="submit" className="btn-primary">
               <Send className="h-5 w-5" />
             </button>
           </div>

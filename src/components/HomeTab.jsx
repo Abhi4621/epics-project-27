@@ -3,7 +3,7 @@ import React from 'react';
 import { Camera, MessageCircle, BarChart3, Shield } from 'lucide-react';
 
 const FeatureCard = ({ icon, title, description, language }) => (
-  <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+  <div className="feature-card">
     <div className="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-4">
       {icon}
     </div>
@@ -61,6 +61,49 @@ const HomeTab = ({ currentTexts, projectInfo, language }) => {
           description={language === 'hindi' ? 'निवारक उपायों की सिफारिश' : 'Preventive measures recommendations'}
           language={language}
         />
+      </div>
+
+      <div className="bg-gradient-to-r from-blue-50 to-teal-50 rounded-2xl shadow-lg p-6 md:p-8 border border-blue-100">
+        <h3 className="text-xl font-semibold text-gray-800 mb-6 text-center">
+          {language === 'hindi' ? 'सहायक विशेषताएं' : 'Assistant Highlights'} ✨
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-2">🌾</div>
+            <h4 className="font-semibold text-gray-800 mb-1">
+              {language === 'hindi' ? 'विशेषज्ञ फसल देखभाल' : 'Expert Crop Care'}
+            </h4>
+            <p className="text-gray-600 text-sm">
+              {language === 'hindi' 
+                ? 'आपकी फसलों की स्वास्थ्य स्थिति का विश्लेषण करें'
+                : 'Analyze your crops health status with precision'}
+            </p>
+          </div>
+          
+          <div className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-2">🤖</div>
+            <h4 className="font-semibold text-gray-800 mb-1">
+              {language === 'hindi' ? 'एआई सहायता' : 'AI Assistance'}
+            </h4>
+            <p className="text-gray-600 text-sm">
+              {language === 'hindi'
+                ? '24/7 स्मार्ट कृषि सलाह और समर्थन'
+                : '24/7 smart farming advice and support'}
+            </p>
+          </div>
+          
+          <div className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-2">📊</div>
+            <h4 className="font-semibold text-gray-800 mb-1">
+              {language === 'hindi' ? 'स्मार्ट विश्लेषण' : 'Smart Analytics'}
+            </h4>
+            <p className="text-gray-600 text-sm">
+              {language === 'hindi'
+                ? 'डेटा-संचालित खेती अंतर्दृष्टि'
+                : 'Data-driven farming insights'}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
