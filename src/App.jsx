@@ -1,5 +1,5 @@
 // App.jsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 // Data and Constants
 import { PROJECT_INFO, diseaseData, regionData, texts, diseaseDatabase } from './constants';
@@ -16,6 +16,7 @@ import Footer from './components/Footer';
 const App = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [language, setLanguage] = useState('english');
+  const [isDark, setIsDark] = useState(false);
   const [chatMessages, setChatMessages] = useState([
     { type: 'bot', text: 'नमस्ते! मैं आपकी फसल की बीमारियों की पहचान में मदद कर सकता हूं। / Hello! I can help you identify crop diseases.', timestamp: new Date() }
   ]);
@@ -42,8 +43,9 @@ const App = () => {
     }, 2000);
   };
 
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
+  const handleImageUpload = (eventOrFile) => {
+    // Accept either a native input change event or a File object (for drag-drop)
+    const file = eventOrFile?.target?.files?.[0] ?? (eventOrFile instanceof File ? eventOrFile : null);
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -55,52 +57,59 @@ const App = () => {
     }
   };
 
-  const handleChatSubmit = (e) => {
+  const handleChatSubmit = async (e) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
 
     const userMessage = { type: 'user', text: chatInput, timestamp: new Date() };
     setChatMessages(prev => [...prev, userMessage]);
 
-    // Simulating Bot response
-    setTimeout(() => {
-      let botResponse = '';
-      const input = chatInput.toLowerCase();
-      
-      if (input.includes('blight') || input.includes('ब्लाइट')) {
-        const info = diseaseDatabase['leaf blight'];
-        botResponse = language === 'hindi' 
-          ? `पत्ती ब्लाइट के लक्षण: ${info.hindi.symptoms}। उपचार: ${info.hindi.treatment}`
-          : `Leaf Blight symptoms: ${info.symptoms}. Treatment: ${info.treatment}`;
-      } else if (input.includes('mildew') || input.includes('मिल्ड्यू')) {
-        const info = diseaseDatabase['powdery mildew'];
-        botResponse = language === 'hindi'
-          ? `पाउडरी मिल्ड्यू के लक्षण: ${info.hindi.symptoms}। उपचार: ${info.hindi.treatment}`
-          : `Powdery Mildew symptoms: ${info.symptoms}. Treatment: ${info.treatment}`;
-      } else if (input.includes('hello') || input.includes('hi') || input.includes('नमस्ते')) {
-        botResponse = language === 'hindi'
-          ? 'नमस्ते! मैं आपकी फसल की समस्याओं में मदद कर सकता हूं। कृपया अपना सवाल पूछें।'
-          : 'Hello! I can help you with your crop problems. Please ask your question.';
-      } else {
-        botResponse = language === 'hindi'
-          ? 'मुझे खुशी होगी आपकी मदद करने में। कृपया बीमारी के नाम या लक्षणों के बारे में पूछें।'
-          : 'I would be happy to help you. Please ask about disease names or symptoms.';
-      }
+    // add a placeholder bot message while waiting for response
+    const botPlaceholder = { type: 'bot', text: 'Typing...', timestamp: new Date(), pending: true };
+    setChatMessages(prev => [...prev, botPlaceholder]);
 
-      const botMessage = { type: 'bot', text: botResponse, timestamp: new Date() };
-      setChatMessages(prev => [...prev, botMessage]);
-    }, 1000);
+    try {
+      // Change the URL if your backend runs on a different host/port
+      const res = await fetch('http://localhost:3000/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: chatInput })
+      });
 
-    setChatInput('');
+      const json = await res.json();
+      const aiText = json.reply || 'Sorry, no response from assistant.';
+
+      setChatMessages(prev => {
+        const withoutPlaceholder = prev.filter(m => !(m.type === 'bot' && m.pending));
+        return [...withoutPlaceholder, { type: 'bot', text: aiText, timestamp: new Date() }];
+      });
+    } catch (err) {
+      console.error('Chat request failed', err);
+      setChatMessages(prev => {
+        const withoutPlaceholder = prev.filter(m => !(m.type === 'bot' && m.pending));
+        return [...withoutPlaceholder, { type: 'bot', text: 'Error contacting AI assistant.', timestamp: new Date() }];
+      });
+    } finally {
+      setChatInput('');
+    }
   };
 
   const currentTexts = texts[language];
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
 
   const renderTabContent = () => {
     switch (activeTab) {
       case 'detection':
         return <DetectionTab 
           currentTexts={currentTexts}
+          language={language}
           selectedImage={selectedImage}
           detectionResult={detectionResult}
           handleImageUpload={handleImageUpload}
@@ -124,16 +133,23 @@ const App = () => {
         />;
       case 'home':
       default:
-        return <HomeTab currentTexts={currentTexts} projectInfo={PROJECT_INFO} />;
+        return <HomeTab 
+          currentTexts={currentTexts} 
+          projectInfo={PROJECT_INFO} 
+          language={language} 
+          setActiveTab={setActiveTab} 
+        />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-teal-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-teal-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
       <Header 
         currentTexts={currentTexts}
         language={language}
         setLanguage={setLanguage}
+        isDark={isDark}
+        toggleTheme={() => setIsDark((d) => !d)}
       />
       <Navigation 
         activeTab={activeTab}

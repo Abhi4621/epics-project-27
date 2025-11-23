@@ -1,22 +1,27 @@
 // Navigation.jsx
 import React from 'react';
+import { Home, Camera, MessageCircle, BarChart3 } from 'lucide-react';
 
 const Navigation = ({ activeTab, setActiveTab, currentTexts }) => {
   return (
-    <nav className="bg-white shadow-md border-b-2 border-blue-100">
+    <nav className="bg-white/85 backdrop-blur sticky top-0 z-40 shadow-md border-b border-blue-100 dark:bg-slate-800/80 dark:border-slate-700">
       <div className="container mx-auto px-4">
-        <div className="flex space-x-1 md:space-x-8 overflow-x-auto py-2">
-          {['home', 'detection', 'chatbot', 'analytics'].map((tab) => (
+        <div className="flex gap-2 md:gap-4 overflow-x-auto py-2 items-center">
+          {[
+            { key: 'home', icon: <Home className="h-4 w-4" /> },
+            { key: 'detection', icon: <Camera className="h-4 w-4" /> },
+            { key: 'chatbot', icon: <MessageCircle className="h-4 w-4" /> },
+            { key: 'analytics', icon: <BarChart3 className="h-4 w-4" /> },
+          ].map(({ key, icon }) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 rounded-lg font-medium transition-all whitespace-nowrap ${
-                activeTab === tab
-                  ? 'bg-gradient-to-r from-blue-500 to-teal-500 text-white shadow-md'
-                  : 'text-gray-600 hover:bg-blue-50 hover:text-blue-600'
-              }`}
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`tab-btn ${activeTab === key ? 'tab-btn-active' : ''}`}
             >
-              {currentTexts.tabs[tab]}
+              <span className="inline-flex items-center gap-2">
+                {icon}
+                <span>{currentTexts.tabs[key]}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -26,3 +31,4 @@ const Navigation = ({ activeTab, setActiveTab, currentTexts }) => {
 };
 
 export default Navigation;
+

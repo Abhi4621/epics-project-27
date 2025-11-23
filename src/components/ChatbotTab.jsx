@@ -1,6 +1,6 @@
 // ChatbotTab.jsx
-import React from 'react';
-import { MessageCircle, Send } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { MessageCircle, Send, Bot, User } from 'lucide-react';
 
 const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatInput, handleChatSubmit }) => {
   const quickQuestions = [
@@ -10,23 +10,55 @@ const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatIn
     { en: 'Organic disease control methods?', hi: 'जैविक रोग नियंत्रण विधियां?' }
   ];
 
+  const listRef = useRef(null);
+  const isPending = chatMessages.some((m) => m.pending);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [chatMessages]);
+
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden">
         <div className="bg-gradient-to-r from-blue-500 to-teal-500 p-4">
-          <h2 className="text-xl font-bold text-white flex items-center">
+          <h2 className="text-xl font-bold text-white flex items-center tracking-tight">
             <MessageCircle className="h-6 w-6 mr-2" />
             {language === 'hindi' ? 'कृषि सहायक चैटबॉट' : 'Agricultural Assistant Chatbot'}
           </h2>
         </div>
         
-        <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gray-50">
+        <div ref={listRef} className="h-96 overflow-y-auto p-4 space-y-4 bg-gray-50">
           {chatMessages.map((message, index) => (
-            <div key={index} className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.type === 'user' ? 'bg-blue-500 text-white' : 'bg-white text-gray-800 border border-gray-200'}`}>
-                <p className="text-sm">{message.text}</p>
-                <p className="text-xs opacity-75 mt-1">{message.timestamp.toLocaleTimeString()}</p>
+            <div key={index} className={`flex items-end ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+              {message.type !== 'user' && (
+                <div className="mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                  <Bot className="h-4 w-4" />
+                </div>
+              )}
+              <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl shadow-sm ${message.type === 'user' ? 'bg-blue-500 text-white rounded-br-sm' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-sm'}`}>
+                {message.pending ? (
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex gap-1">
+                      <span className="block h-2 w-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.2s]"></span>
+                      <span className="block h-2 w-2 rounded-full bg-gray-400 animate-bounce [animation-delay:-0.1s]"></span>
+                      <span className="block h-2 w-2 rounded-full bg-gray-400 animate-bounce"></span>
+                    </span>
+                    <span className="text-xs opacity-70">{language === 'hindi' ? 'टाइप कर रहा है...' : 'Typing...'}</span>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm leading-relaxed">{message.text}</p>
+                    <p className="text-[10px] opacity-70 mt-1">{new Date(message.timestamp).toLocaleTimeString()}</p>
+                  </>
+                )}
               </div>
+              {message.type === 'user' && (
+                <div className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
+                  <User className="h-4 w-4" />
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -38,9 +70,9 @@ const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatIn
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder={language === 'hindi' ? 'अपना सवाल यहाँ लिखें...' : 'Type your question here...'}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="input flex-1"
             />
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed" disabled={isPending || !chatInput.trim()} aria-label={language === 'hindi' ? 'संदेश भेजें' : 'Send message'}>
               <Send className="h-5 w-5" />
             </button>
           </div>
@@ -54,7 +86,7 @@ const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatIn
             <button
               key={index}
               onClick={() => setChatInput(question[language === 'hindi' ? 'hi' : 'en'])}
-              className="text-left p-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm transition-colors border border-blue-200"
+              className="chip"
             >
               {question[language === 'hindi' ? 'hi' : 'en']}
             </button>
@@ -66,3 +98,4 @@ const ChatbotTab = ({ currentTexts, language, chatMessages, chatInput, setChatIn
 };
 
 export default ChatbotTab;
+

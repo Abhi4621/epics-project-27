@@ -6,11 +6,11 @@ import RegionalDistributionChart from './charts/RegionalDistributionChart';
 import MonthlyDetectionsChart from './charts/MonthlyDetectionsChart';
 
 const StatCard = ({ title, value, icon, colorClass }) => (
-  <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+  <div className="stat-card">
     <div className="flex items-center justify-between">
       <div>
         <p className="text-sm text-gray-600">{title}</p>
-        <p className={`text-2xl font-bold ${colorClass}`}>{value}</p>
+        <p className={`text-2xl font-bold ${colorClass} tracking-tight`}>{value}</p>
       </div>
       {icon}
     </div>
@@ -20,7 +20,7 @@ const StatCard = ({ title, value, icon, colorClass }) => (
 const AnalyticsTab = ({ currentTexts, language, diseaseData, regionData }) => {
   return (
     <div className="space-y-8">
-      <h2 className="text-2xl font-bold text-center text-gray-800">
+      <h2 className="section-title text-center">
         {language === 'hindi' ? 'डेटा विश्लेषण डैशबोर्ड' : 'Data Analytics Dashboard'}
       </h2>
       
@@ -43,3 +43,4 @@ const AnalyticsTab = ({ currentTexts, language, diseaseData, regionData }) => {
 };
 
 export default AnalyticsTab;
+
